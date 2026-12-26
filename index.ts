@@ -15,6 +15,12 @@ app.use(
     credentials: true,
   })
 );
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Welcome to Farmora Server!",
+  });
+});
 
 const startServer = async () => {
   try {
