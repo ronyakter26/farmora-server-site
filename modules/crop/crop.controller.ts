@@ -37,7 +37,8 @@ const getAllCrops = async (req: Request, res: Response) => {
 
 const getCropById = async (req: Request, res: Response) => {
   try {
-    const result = await cropService.getCropById(req.params.id);
+    const id = String(req.params.id);
+    const result = await cropService.getCropById(id);
 
     if (!result) {
       res.status(404).json({
@@ -62,7 +63,8 @@ const getCropById = async (req: Request, res: Response) => {
 
 const updateCrop = async (req: Request, res: Response) => {
   try {
-    const result = await cropService.updateCrop(req.params.id, req.body);
+    const id = String(req.params.id);
+    const result = await cropService.updateCrop(id, req.body);
 
     if (!result) {
       res.status(404).json({
@@ -87,7 +89,8 @@ const updateCrop = async (req: Request, res: Response) => {
 
 const deleteCrop = async (req: Request, res: Response) => {
   try {
-    const result = await cropService.deleteCrop(req.params.id);
+    const id = String(req.params.id);
+    const result = await cropService.deleteCrop(id);
 
     if (!result) {
       res.status(404).json({

@@ -1,9 +1,12 @@
+
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface ICrop extends Document {
   name: string;
   description: string;
   image: string;
+  category: string;
+  season: string;
   isActive: boolean;
 }
 
@@ -22,6 +25,16 @@ const cropSchema = new Schema<ICrop>(
     image: {
       type: String,
       required: true,
+    },
+    category: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    season: {
+      type: String,
+      required: true,
+      trim: true,
     },
     isActive: {
       type: Boolean,
