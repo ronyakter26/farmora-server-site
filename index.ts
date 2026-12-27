@@ -4,6 +4,8 @@ import cors from "cors";
 import "dotenv/config";
 import connectDB from "./config/db.js";
 
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./src/lib/auth.ts";
 import cropRoutes from "./modules/crop/crop.route.js";
 import batchRoutes from "./modules/batch/batch.route.js";
 import orderRoutes from "./modules/order/order.route.js";
@@ -13,7 +15,7 @@ import aiRoutes from "./modules/ai/ai.route.js";
 const PORT = Number(process.env.PORT) || 5000;
 const app = express();
 
-// Middleware
+// CORS
 app.use(
   cors({
     origin: process.env.FRONTEND_URL || "http://localhost:3000",
@@ -21,6 +23,10 @@ app.use(
   })
 );
 
+// BetterAuth Route
+app.all(/^\/api\/auth(\/.*)?$/, toNodeHandler(auth));
+
+// Middleware
 app.use(express.json());
 
 // API Routes
