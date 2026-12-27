@@ -5,12 +5,13 @@ import "dotenv/config";
 import connectDB from "./config/db.js";
 
 import { toNodeHandler } from "better-auth/node";
-import { auth } from "./src/lib/auth.ts";
 import cropRoutes from "./modules/crop/crop.route.js";
 import batchRoutes from "./modules/batch/batch.route.js";
 import orderRoutes from "./modules/order/order.route.js";
 import paymentRoutes from "./modules/payment/payment.route.js";
 import aiRoutes from "./modules/ai/ai.route.js";
+import { auth } from "./auth.js";
+
 
 const PORT = Number(process.env.PORT) || 5000;
 const app = express();
