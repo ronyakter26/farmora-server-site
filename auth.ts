@@ -4,12 +4,65 @@ import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
 const client = new MongoClient(process.env.MONGODB_URI as string);
-const db = client.db();
+
+const db = client.db("farmora");
 
 export const auth = betterAuth({
+  baseURL: "http://localhost:5000",
+
+  trustedOrigins: ["http://localhost:3000"],
+
   database: mongodbAdapter(db, {
     client,
   }),
+
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "user",
+      },
+      phone: {
+        type: "string",
+        required: false,
+      },
+      district: {
+        type: "string",
+        required: false,
+      },
+      address: {
+        type: "string",
+        required: false,
+      },
+      farmName: {
+        type: "string",
+        required: false,
+      },
+      isVerified: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
+    },
+  },
+
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          return {
+            data: {
+              ...user,
+              role: user.role === "operator" ? "operator" : "user",
+              isVerified: false,
+            },
+          };
+        },
+      },
+    },
+  },
 
   emailAndPassword: {
     enabled: true,
