@@ -66,9 +66,9 @@ const createOrder = async (payload: CreateOrderPayload) => {
 };
 
 const getUserOrders = async (userId: string) => {
-  const result = await Order.find({ userId }).sort({
-    createdAt: -1,
-  });
+  const result = await Order.find({ userId })
+    .populate("batchId", "image farmName harvestDate")
+    .sort({ createdAt: -1 });
 
   return result;
 };

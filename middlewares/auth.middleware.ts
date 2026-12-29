@@ -1,5 +1,6 @@
+
 import { Request, Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
+import { auth } from "../auth.js";
 
 export interface AuthRequest extends Request {
   user?: {
@@ -8,15 +9,27 @@ export interface AuthRequest extends Request {
   };
 }
 
-const authMiddleware = (
+const authMiddleware = async (
   req: AuthRequest,
   res: Response,
   next: NextFunction
-): void => {
+): Promise<void> => {
   try {
-    const authHeader = req.headers.authorization;
+    const headers = new Headers();
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (req.headers.cookie) {
+      headers.set("cookie", req.headers.cookie);
+    }
+
+    if (req.headers.authorization) {
+      headers.set("authorization", req.headers.authorization);
+    }
+
+    const session = await auth.api.getSession({
+      headers,
+    });
+
+    if (!session) {
       res.status(401).json({
         success: false,
         message: "Unauthorized access",
@@ -24,24 +37,20 @@ const authMiddleware = (
       return;
     }
 
-    const token = authHeader.split(" ")[1];
-    const secret = process.env.JWT_SECRET;
-
-    if (!secret) {
-      throw new Error("JWT_SECRET is missing");
-    }
-
-    const decoded = jwt.verify(token, secret) as {
-      id: string;
-      role: string;
+    req.user = {
+      id: session.user.id,
+      role:
+        (session.user as typeof session.user & { role?: string }).role ||
+        "user",
     };
 
-    req.user = decoded;
     next();
-  } catch {
+  } catch (error) {
+    console.error("Authentication error:", error);
+
     res.status(401).json({
       success: false,
-      message: "Invalid or expired token",
+      message: "Invalid or expired session",
     });
   }
 };

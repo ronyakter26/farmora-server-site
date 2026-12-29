@@ -1,6 +1,7 @@
 
 import { Request, Response } from "express";
 import { orderService } from "./order.service.js";
+import { AuthRequest } from "../../middlewares/auth.middleware.js";
 
 const createOrder = async (req: Request, res: Response) => {
   try {
@@ -20,9 +21,17 @@ const createOrder = async (req: Request, res: Response) => {
   }
 };
 
-const getUserOrders = async (req: Request, res: Response) => {
+const getUserOrders = async (req: AuthRequest, res: Response) => {
   try {
-    const userId = String(req.query.userId || "");
+    const userId = req.user?.id;
+
+    if (!userId) {
+      res.status(401).json({
+        success: false,
+        message: "Unauthorized access",
+      });
+      return;
+    }
 
     const result = await orderService.getUserOrders(userId);
 
