@@ -1,4 +1,3 @@
-
 import Payment from "./payment.model.js";
 import Order from "../order/order.model.js";
 
@@ -40,6 +39,14 @@ const createPayment = async (orderId: string) => {
   return result;
 };
 
+const getMyPayments = async (userId: string) => {
+  const result = await Payment.find({ userId })
+    .populate("orderId")
+    .sort({ createdAt: -1 });
+
+  return result;
+};
+
 const getPaymentById = async (id: string) => {
   const result = await Payment.findById(id).populate("orderId");
   return result;
@@ -55,6 +62,7 @@ const getAllPayments = async () => {
 
 export const paymentService = {
   createPayment,
+  getMyPayments,
   getPaymentById,
   getAllPayments,
 };

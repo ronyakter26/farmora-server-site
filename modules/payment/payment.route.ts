@@ -1,4 +1,3 @@
-
 import express from "express";
 import { paymentController } from "./payment.controller.js";
 import authMiddleware from "../../middlewares/auth.middleware.js";
@@ -6,12 +5,19 @@ import roleMiddleware from "../../middlewares/role.middleware.js";
 
 const router = express.Router();
 
-// User route
+// User routes
 router.post(
   "/",
   authMiddleware,
   roleMiddleware("user"),
   paymentController.createPayment
+);
+
+router.get(
+  "/my-payments",
+  authMiddleware,
+  roleMiddleware("user"),
+  paymentController.getMyPayments
 );
 
 // Admin routes
