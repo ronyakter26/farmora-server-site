@@ -1,6 +1,6 @@
-
 import { Request, Response } from "express";
 import { paymentService } from "./payment.service.js";
+import { AuthRequest } from "../../middlewares/auth.middleware.js";
 
 const createPayment = async (req: Request, res: Response) => {
   try {
@@ -26,6 +26,33 @@ const createPayment = async (req: Request, res: Response) => {
       success: false,
       message:
         error instanceof Error ? error.message : "Failed to create payment",
+    });
+  }
+};
+
+const getMyPayments = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+      return;
+    }
+
+    const result = await paymentService.getMyPayments(userId);
+
+    res.status(200).json({
+      success: true,
+      message: "My payments retrieved successfully",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve payments",
     });
   }
 };
@@ -75,6 +102,7 @@ const getAllPayments = async (req: Request, res: Response) => {
 
 export const paymentController = {
   createPayment,
+  getMyPayments,
   getPaymentById,
   getAllPayments,
 };
