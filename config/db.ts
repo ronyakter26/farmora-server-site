@@ -7,8 +7,11 @@ const connectDB = async (): Promise<void> => {
     throw new Error("MONGODB_URI is missing in .env file");
   }
 
-  await mongoose.connect(MONGODB_URI);
-
+await mongoose.connect(MONGODB_URI, {
+  dbName: "farmora",
+});
+  console.log("Connected Host:", mongoose.connection.host);
+console.log("Connected Database:", mongoose.connection.name);
   console.log("MongoDB connected successfully!");
 };
 

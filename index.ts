@@ -11,8 +11,10 @@ import orderRoutes from "./modules/order/order.route.js";
 import paymentRoutes from "./modules/payment/payment.route.js";
 import aiRoutes from "./modules/ai/ai.route.js";
 import { auth } from "./auth.js";
-
-
+import mongoose from "mongoose";
+import authMiddleware, { AuthRequest } from "./middlewares/auth.middleware.js";
+import roleMiddleware from "./middlewares/role.middleware.js";
+import adminRoutes from "./modules/admin/admin.route.js";
 const PORT = Number(process.env.PORT) || 5000;
 const app = express();
 
@@ -30,12 +32,67 @@ app.all(/^\/api\/auth(\/.*)?$/, toNodeHandler(auth));
 // Middleware
 app.use(express.json());
 
+// Admin - Get All Users
+app.get(
+  "/api/admin/users",
+  authMiddleware,
+  roleMiddleware("admin"),
+  async (req: AuthRequest, res) => {
+    try {
+      const db = mongoose.connection.db;
+
+      if (!db) {
+        res.status(500).json({
+          success: false,
+          message: "Database connection not found",
+        });
+        return;
+      }
+
+      const users = await db
+        .collection("user")
+        .find(
+          {},
+          {
+            projection: {
+              name: 1,
+              email: 1,
+              role: 1,
+              phone: 1,
+              district: 1,
+              isVerified: 1,
+              createdAt: 1,
+            },
+          }
+        )
+        .sort({ createdAt: -1 })
+        .toArray();
+
+      res.status(200).json({
+        success: true,
+        message: "Users retrieved successfully",
+        data: users,
+      });
+    } catch (error) {
+      console.error("Get all users error:", error);
+
+      res.status(500).json({
+        success: false,
+        message: "Failed to retrieve users",
+      });
+    }
+  }
+);
+
 // API Routes
 app.use("/api/crops", cropRoutes);
 app.use("/api/batches", batchRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/admin", adminRoutes);
+
+
 
 // Home Route
 app.get("/", (req, res) => {

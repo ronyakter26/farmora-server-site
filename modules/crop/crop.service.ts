@@ -35,9 +35,17 @@ const deleteCrop = async (id: string) => {
   return result;
 };
 
+const getAllCropsForAdmin = async () => {
+  const result = await Crop.find().sort({ createdAt: -1 });
+  return result;
+};
+
+
 export const cropService = {
   createCrop,
   getAllCrops,
+    getAllCropsForAdmin,
+
   getCropById,
   updateCrop,
   deleteCrop,

@@ -34,6 +34,22 @@ const getAllCrops = async (req: Request, res: Response) => {
     });
   }
 };
+const getAllCropsForAdmin = async (req: Request, res: Response) => {
+  try {
+    const result = await cropService.getAllCropsForAdmin();
+
+    res.status(200).json({
+      success: true,
+      message: "All crops retrieved successfully",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve crops",
+    });
+  }
+};
 
 const getCropById = async (req: Request, res: Response) => {
   try {
@@ -116,6 +132,8 @@ const deleteCrop = async (req: Request, res: Response) => {
 export const cropController = {
   createCrop,
   getAllCrops,
+    getAllCropsForAdmin,
+
   getCropById,
   updateCrop,
   deleteCrop,

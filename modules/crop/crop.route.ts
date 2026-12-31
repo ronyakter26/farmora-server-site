@@ -7,6 +7,12 @@ const router = express.Router();
 
 // Public routes
 router.get("/", cropController.getAllCrops);
+router.get(
+  "/admin/all",
+  authMiddleware,
+  roleMiddleware("admin"),
+  cropController.getAllCropsForAdmin
+);
 router.get("/:id", cropController.getCropById);
 
 // Admin only routes
