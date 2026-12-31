@@ -8,10 +8,12 @@ const client = new MongoClient(process.env.MONGODB_URI as string);
 const db = client.db("farmora");
 
 export const auth = betterAuth({
-  baseURL: "http://localhost:5000",
+  baseURL: process.env.BACKEND_URL || "http://localhost:5000",
 
-  trustedOrigins: ["http://localhost:3000"],
-
+trustedOrigins: [
+  "http://localhost:3000",
+  "https://farmora-client-site.vercel.app",
+],
   database: mongodbAdapter(db, {
     client,
   }),
