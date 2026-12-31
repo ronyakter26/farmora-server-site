@@ -48,9 +48,14 @@ const getUserOrders = async (req: AuthRequest, res: Response) => {
   }
 };
 
+
 const getAllOrders = async (req: Request, res: Response) => {
   try {
-    const result = await orderService.getAllOrders();
+    const result = await orderService.getAllOrders({
+      search: String(req.query.search || ""),
+      status: String(req.query.status || "all"),
+      paymentStatus: String(req.query.paymentStatus || "all"),
+    });
 
     res.status(200).json({
       success: true,
@@ -61,6 +66,34 @@ const getAllOrders = async (req: Request, res: Response) => {
     res.status(500).json({
       success: false,
       message: "Failed to retrieve orders",
+    });
+  }
+};
+const updateOrderStatus = async (req: Request, res: Response) => {
+  try {
+    const id = String(req.params.id);
+    const status = String(req.body.status || "");
+
+    const result = await orderService.updateOrderStatus(id, status);
+
+    if (!result) {
+      res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Order status updated successfully",
+      data: result,
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message:
+        error instanceof Error ? error.message : "Failed to update order",
     });
   }
 };
@@ -95,5 +128,6 @@ export const orderController = {
   createOrder,
   getUserOrders,
   getAllOrders,
+  updateOrderStatus,
   getOrderById,
 };

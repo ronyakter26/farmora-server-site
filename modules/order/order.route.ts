@@ -1,4 +1,3 @@
-
 import express from "express";
 import { orderController } from "./order.controller.js";
 import authMiddleware from "../../middlewares/auth.middleware.js";
@@ -29,6 +28,14 @@ router.get(
   orderController.getAllOrders
 );
 
+router.patch(
+  "/:id/status",
+  authMiddleware,
+  roleMiddleware("admin"),
+  orderController.updateOrderStatus
+);
+
+// Get order by ID
 router.get(
   "/:id",
   authMiddleware,

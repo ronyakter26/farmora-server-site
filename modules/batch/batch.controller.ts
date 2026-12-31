@@ -80,6 +80,22 @@ const getOperatorBatches = async (req: Request, res: Response) => {
     });
   }
 };
+const getAllBatchesForAdmin = async (req: Request, res: Response) => {
+  try {
+    const result = await batchService.getAllBatchesForAdmin(req.query);
+
+    res.status(200).json({
+      success: true,
+      message: "All batches retrieved successfully",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve all batches",
+    });
+  }
+};
 
 const updateBatch = async (req: Request, res: Response) => {
   try {
@@ -113,5 +129,7 @@ export const batchController = {
   getAllBatches,
   getBatchById,
   getOperatorBatches,
+    getAllBatchesForAdmin,
+
   updateBatch,
 };

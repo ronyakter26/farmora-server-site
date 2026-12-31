@@ -7,7 +7,7 @@ export interface IPayment extends Document {
   userEmail: string;
   tranId: string;
   amount: number;
-  currency: string;
+  currency: "BDT";
   status: "pending" | "success" | "failed" | "cancelled";
   paymentMethod: string;
   bankTransactionId?: string;
@@ -24,6 +24,7 @@ const paymentSchema = new Schema<IPayment>(
     userId: {
       type: String,
       required: true,
+      index: true,
     },
     userEmail: {
       type: String,
@@ -39,23 +40,29 @@ const paymentSchema = new Schema<IPayment>(
     amount: {
       type: Number,
       required: true,
-      min: 1,
+      min: 10,
     },
     currency: {
       type: String,
+      enum: ["BDT"],
+      required: true,
       default: "BDT",
     },
     status: {
       type: String,
       enum: ["pending", "success", "failed", "cancelled"],
       default: "pending",
+      required: true,
+      index: true,
     },
     paymentMethod: {
       type: String,
+      required: true,
       default: "SSLCommerz",
     },
     bankTransactionId: {
       type: String,
+      trim: true,
     },
     paidAt: {
       type: Date,

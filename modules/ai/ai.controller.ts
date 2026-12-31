@@ -22,6 +22,7 @@ const askAI = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error) {
+    console.error("Gemini AI Error:", error);
     res.status(500).json({
       success: false,
       message:

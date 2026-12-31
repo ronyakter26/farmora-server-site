@@ -105,6 +105,49 @@ const getOperatorBatches = async (operatorEmail: string) => {
 
   return result;
 };
+const getAllBatchesForAdmin = async (query: BatchQuery) => {
+  const { search, district, category, status, sort } = query;
+
+  const filter: Record<string, unknown> = {};
+
+  if (status && status !== "all") {
+    filter.status = status;
+  }
+
+  if (district) {
+    filter.district = district;
+  }
+
+  if (category) {
+    filter.category = category;
+  }
+
+  if (search) {
+    filter.$or = [
+      { title: { $regex: search, $options: "i" } },
+      { cropName: { $regex: search, $options: "i" } },
+      { district: { $regex: search, $options: "i" } },
+      { farmName: { $regex: search, $options: "i" } },
+      { operatorName: { $regex: search, $options: "i" } },
+    ];
+  }
+
+  let sortOption: Record<string, 1 | -1> = {
+    createdAt: -1,
+  };
+
+  if (sort === "price-low") {
+    sortOption = { pricePerKg: 1 };
+  } else if (sort === "price-high") {
+    sortOption = { pricePerKg: -1 };
+  } else if (sort === "harvest-date") {
+    sortOption = { harvestDate: 1 };
+  }
+
+  const result = await Batch.find(filter).sort(sortOption);
+
+  return result;
+};
 
 const updateBatch = async (
   id: string,
@@ -147,6 +190,7 @@ const updateBatch = async (
 export const batchService = {
   createBatch,
   getAllBatches,
+  getAllBatchesForAdmin,
   getBatchById,
   getOperatorBatches,
   updateBatch,

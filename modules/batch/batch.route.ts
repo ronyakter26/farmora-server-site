@@ -1,4 +1,3 @@
-
 import express from "express";
 import { batchController } from "./batch.controller.js";
 import authMiddleware from "../../middlewares/auth.middleware.js";
@@ -8,7 +7,6 @@ const router = express.Router();
 
 // Public routes
 router.get("/", batchController.getAllBatches);
-router.get("/:id", batchController.getBatchById);
 
 // Operator routes
 router.get(
@@ -18,6 +16,18 @@ router.get(
   batchController.getOperatorBatches
 );
 
+// Admin route
+router.get(
+  "/admin/all",
+  authMiddleware,
+  roleMiddleware("admin"),
+  batchController.getAllBatchesForAdmin
+);
+
+// Dynamic route
+router.get("/:id", batchController.getBatchById);
+
+// Operator create and update
 router.post(
   "/",
   authMiddleware,

@@ -14,12 +14,13 @@ export interface IOrder extends Document {
   totalAmount: number;
   deliveryAddress: string;
   phone: string;
-  status:
-    | "pending"
-    | "confirmed"
-    | "dispatched"
-    | "delivered"
-    | "cancelled";
+status:
+  | "pending"
+  | "confirmed"
+  | "dispatched"
+  | "delivered"
+  | "cancelled"
+  | "failed";
   paymentStatus:
     | "unpaid"
     | "paid"
@@ -98,6 +99,8 @@ const orderSchema = new Schema<IOrder>(
         "dispatched",
         "delivered",
         "cancelled",
+          "failed",
+
       ],
       default: "pending",
     },

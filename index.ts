@@ -31,6 +31,7 @@ app.all(/^\/api\/auth(\/.*)?$/, toNodeHandler(auth));
 
 // Middleware
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 // Admin - Get All Users
 app.get(
